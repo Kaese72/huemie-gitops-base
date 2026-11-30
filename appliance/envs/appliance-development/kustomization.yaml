@@ -28,10 +28,10 @@ images:
     newTag: v0.0.24-20261122141720-cf608ba
   - name: ghcr.io/kaese72/ittt-orchestrator
     newName: ghcr.io/kaese72/ittt-orchestrator-development
-    newTag: v0.0.9-20261128235123-07a766c
+    newTag: v0.0.9-20261130221919-ca51294
   - name: ghcr.io/kaese72/ittt-orchestrator-migrater
     newName: ghcr.io/kaese72/ittt-orchestrator-migrater-development
-    newTag: v0.0.9-20261128235128-07a766c
+    newTag: v0.0.9-20261130221913-ca51294
   - name: ghcr.io/kaese72/chatbot
     newName: ghcr.io/kaese72/chatbot-development
     newTag: v0.0.5-20261124214855-b7e8c88
