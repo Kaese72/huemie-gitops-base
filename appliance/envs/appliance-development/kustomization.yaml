@@ -19,7 +19,7 @@ images:
     newTag: v0.0.69-20261129151901-33c1146
   - name: ghcr.io/kaese72/huemie-ui
     newName: ghcr.io/kaese72/huemie-ui-development
-    newTag: v0.0.11-20261129154507-a05cf8a
+    newTag: v0.0.11-20261130210525-96f54a9
   - name: ghcr.io/kaese72/adapter-attendant
     newName: ghcr.io/kaese72/adapter-attendant-development
     newTag: v0.0.24-20261122141725-cf608ba
