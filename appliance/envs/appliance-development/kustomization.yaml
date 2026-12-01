@@ -13,7 +13,7 @@ images:
     newTag: v0.0.10-20261201215612-fcd8d95
   - name: ghcr.io/kaese72/device-store
     newName: ghcr.io/kaese72/device-store-development
-    newTag: v0.0.70-20261201205526-9e45c5c
+    newTag: v0.0.70-20261201215620-72365dc
   - name: ghcr.io/kaese72/device-store-migrater
     newName: ghcr.io/kaese72/device-store-migrater-development
     newTag: v0.0.70-20261201215617-72365dc
