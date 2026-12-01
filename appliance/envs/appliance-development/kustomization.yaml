@@ -7,7 +7,7 @@ resources:
 images:
   - name: ghcr.io/kaese72/authentication
     newName: ghcr.io/kaese72/authentication-development
-    newTag: v0.0.10-20261201205623-f8c010a
+    newTag: v0.0.10-20261201215621-fcd8d95
   - name: ghcr.io/kaese72/authentication-migrater
     newName: ghcr.io/kaese72/authentication-migrater-development
     newTag: v0.0.10-20261201215612-fcd8d95
