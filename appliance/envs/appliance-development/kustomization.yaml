@@ -22,10 +22,10 @@ images:
     newTag: v0.0.11-20261130210525-96f54a9
   - name: ghcr.io/kaese72/adapter-attendant
     newName: ghcr.io/kaese72/adapter-attendant-development
-    newTag: v0.0.24-20261122141725-cf608ba
+    newTag: v0.0.24-20261201205249-d18d1fe
   - name: ghcr.io/kaese72/adapter-attendant-migrater
     newName: ghcr.io/kaese72/adapter-attendant-migrater-development
-    newTag: v0.0.24-20261122141720-cf608ba
+    newTag: v0.0.24-20261201205249-d18d1fe
   - name: ghcr.io/kaese72/ittt-orchestrator
     newName: ghcr.io/kaese72/ittt-orchestrator-development
     newTag: v0.0.9-20261130221919-ca51294
