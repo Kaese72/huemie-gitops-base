@@ -10,37 +10,37 @@ images:
     newTag: v0.0.10-20261201215621-fcd8d95
   - name: ghcr.io/kaese72/authentication-migrater
     newName: ghcr.io/kaese72/authentication-migrater-development
-    newTag: v0.0.10-20261201215612-fcd8d95
+    newTag: v0.0.10-20261203225727-3832ea9
   - name: ghcr.io/kaese72/device-store
     newName: ghcr.io/kaese72/device-store-development
-    newTag: v0.0.70-20261201215620-72365dc
+    newTag: v0.0.70-20261203225720-2a81ac1
   - name: ghcr.io/kaese72/device-store-migrater
     newName: ghcr.io/kaese72/device-store-migrater-development
-    newTag: v0.0.70-20261201215617-72365dc
+    newTag: v0.0.70-20261203225718-2a81ac1
   - name: ghcr.io/kaese72/huemie-ui
     newName: ghcr.io/kaese72/huemie-ui-development
     newTag: v0.0.11-20261130210525-96f54a9
   - name: ghcr.io/kaese72/adapter-attendant
     newName: ghcr.io/kaese72/adapter-attendant-development
-    newTag: v0.0.24-20261201215520-01c5c01
+    newTag: v0.0.24-20261203225646-c5634c9
   - name: ghcr.io/kaese72/adapter-attendant-migrater
     newName: ghcr.io/kaese72/adapter-attendant-migrater-development
-    newTag: v0.0.24-20261201215523-01c5c01
+    newTag: v0.0.24-20261203225648-c5634c9
   - name: ghcr.io/kaese72/ittt-orchestrator
     newName: ghcr.io/kaese72/ittt-orchestrator-development
-    newTag: v0.0.9-20261201215536-20fe937
+    newTag: v0.0.9-20261203225623-a689b44
   - name: ghcr.io/kaese72/ittt-orchestrator-migrater
     newName: ghcr.io/kaese72/ittt-orchestrator-migrater-development
-    newTag: v0.0.9-20261201215536-20fe937
+    newTag: v0.0.9-20261203225624-a689b44
   - name: ghcr.io/kaese72/chatbot
     newName: ghcr.io/kaese72/chatbot-development
     newTag: v0.0.6-20261201215544-3f3e019
   - name: ghcr.io/kaese72/chatbot-migrater
     newName: ghcr.io/kaese72/chatbot-migrater-development
-    newTag: v0.0.6-20261201215546-3f3e019
+    newTag: v0.0.6-20261203225655-e3652ed
   - name: ghcr.io/kaese72/cloud-connect-client
     newName: ghcr.io/kaese72/cloud-connect-client-development
-    newTag: v0.0.8-20261201215444-0cd1893
+    newTag: v0.0.8-20261203225553-4284888
   - name: ghcr.io/kaese72/cloud-connect-client-migrater
     newName: ghcr.io/kaese72/cloud-connect-client-migrater-development
-    newTag: v0.0.8-20261201215445-0cd1893
+    newTag: v0.0.8-20261203225552-4284888
