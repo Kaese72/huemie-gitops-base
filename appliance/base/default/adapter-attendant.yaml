@@ -30,6 +30,23 @@ spec:
           ports:
             - containerPort: 8080
             - containerPort: 8081
+            - name: health
+              containerPort: 8090
+          # huemie-lib/health: /livez only checks the process is serving; /readyz
+          # also pings MariaDB, so a MariaDB outage makes the pod unready until it
+          # is reachable again, and never restarts it.
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: health
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: 10
+            failureThreshold: 2
           resources:
             limits:
               cpu: 250m
