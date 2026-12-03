@@ -115,6 +115,12 @@ spec:
       containers:
         - name: appliance-registry
           image: ghcr.io/kaese72/appliance-registry:v0.0.13
+          # Optional OpenTelemetry config (OTEL_* env vars), from
+          # cloud/envs/hallen. Read at pod start.
+          envFrom:
+            - configMapRef:
+                name: telemetry-env
+                optional: true
           env:
             # See ../kube-apiserver-proxy/kube-apiserver-proxy.yaml and the
             # appliance-side copy of this comment: NetworkPolicy can't

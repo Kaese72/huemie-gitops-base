@@ -1,0 +1,27 @@
+# Lets huemie-cloud's pods reach hallen's otel-agent (deployed by
+# hallen-gitops-base/otel-collection), which forwards to the central
+# monitoring stack. The services' own policies restrict egress, and
+# NetworkPolicies only add permissions, so this one extra policy covers all of
+# them without touching each service's.
+#
+# The matching OTEL_* settings are the telemetry-env ConfigMap generated in
+# ./kustomization.yaml.
+#
+# If traffic is still refused after this is applied, see the kube-router
+# drift note: delete and re-apply the policy rather than editing it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: otel-agent-egress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: otel-collection
+      ports:
+        - port: 4318
+          protocol: TCP

@@ -9,6 +9,16 @@ configMapGenerator:
     # appliance-side ingress can route it. Must match an ingress rule hostname
     # on the appliance cluster.
     - internal.host=app.humi.internal
+# Turns tracing on in the Go services (huemie-lib's telemetry package reads
+# only these standard OTEL_* variables; Deployments pick them up through an
+# optional envFrom). Sent to hallen's otel-agent, allowed by ./telemetry.yaml.
+# Env vars are read at pod start, so restart the Deployments after changing
+# this. Drop it here to turn tracing off again.
+- name: telemetry-env
+  literals:
+    - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-agent.otel-collection.svc.cluster.local:4318
+    - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+    - OTEL_TRACES_SAMPLER=parentbased_always_on
 
 # cloud-connect-configmap needs a stable, unhashed name: it's read by every
 # per-appliance cloud-connect-server-<id> Deployment the
@@ -22,6 +32,7 @@ generatorOptions:
 
 resources:
   - namespace.yaml
+  - telemetry.yaml
   - ../../base/cloud-user-registry
   - ../../base/appliance-registry
   - ../../base/kube-apiserver-proxy

@@ -32,8 +32,10 @@ node container logs ----------------/        |
 
 ## Installing on an appliance
 
-1. **Ingest token on hallen.** In `hallen-gitops-base/instance-monitoring`, add
-   the appliance's name to `CLUSTERS` in `bootstrap-secrets.yaml`. In
+1. **Ingest token on hallen.** Pick a name for the appliance: lowercase
+   letters and digits only, no dots or dashes (it becomes a Secret key read
+   with a plain jsonpath). In `hallen-gitops-base/instance-monitoring`, add
+   it to `CLUSTERS` in `bootstrap-secrets.yaml`. In
    `values/otel-ingest.yaml`, add a `TOKEN_<NAME>` env var and a `tokens`
    entry for it. Once synced, read the generated token:
 
