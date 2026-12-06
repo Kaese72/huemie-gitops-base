@@ -137,7 +137,7 @@ spec:
               cpu: 20m
               memory: 16M
         - name: generate-certs
-          image: alpine/openssl:3.5.9
+          image: alpine/openssl:3.5.10
           imagePullPolicy: IfNotPresent
           env:
             - name: SUBJECT_ALT_NAMES
