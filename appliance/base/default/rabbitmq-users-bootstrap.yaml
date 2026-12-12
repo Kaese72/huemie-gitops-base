@@ -73,7 +73,7 @@ spec:
       # openssl-initContainer -> kubectl-container split.
       initContainers:
         - name: decide-credentials
-          image: alpine/k8s:1.37.2
+          image: alpine/k8s:1.37.3
           imagePullPolicy: IfNotPresent
           # The Kubernetes API only through kube-apiserver-proxy -- see
           # ./network-policies.yaml.

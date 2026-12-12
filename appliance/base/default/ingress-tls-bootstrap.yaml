@@ -80,7 +80,7 @@ spec:
       serviceAccountName: ingress-tls-bootstrap
       initContainers:
         - name: read-existing
-          image: alpine/k8s:1.37.2
+          image: alpine/k8s:1.37.3
           imagePullPolicy: IfNotPresent
           # The Kubernetes API only through kube-apiserver-proxy -- see
           # ./network-policies.yaml.
@@ -228,7 +228,7 @@ spec:
               memory: 16M
       containers:
         - name: write-secrets
-          image: alpine/k8s:1.37.2
+          image: alpine/k8s:1.37.3
           imagePullPolicy: IfNotPresent
           env:
             - name: HTTPS_PROXY
