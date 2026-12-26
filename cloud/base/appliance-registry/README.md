@@ -9,53 +9,37 @@ and applied out of band instead of bootstrapped in-cluster.
 
 ## `appliance-registry-secret`
 
-A generic `Secret` with four keys:
+A generic `Secret` with two keys:
 
 | Key | Used for |
 |---|---|
 | `database.password` | the `appliance-registry` MariaDB user's password (read by the `User` CR's `passwordSecretKeyRef` and by the app/migrater as `DATABASE_PASSWORD`) |
-| `auth.service-tokens` | comma-separated bearer token(s) for the generic internal-caller listing path (`AUTH_SERVICE_TOKENS`) |
 | `auth.plugin-tokens` | comma-separated bearer token(s) for the ArgoCD ApplicationSet Plugin generator specifically (`AUTH_PLUGIN_TOKENS`) |
-| `user-registry.service-token` | the bearer token appliance-registry presents to cloud-user-registry's internal listener for group-membership lookups (`USER_REGISTRY_SERVICE_TOKEN`). Must be one of the values in `cloud-user-registry-secret`'s `auth.service-tokens` |
 
-These are two **independent** token sets, not one shared secret - see
-appliance-registry's README ("Architecture") for why: the plugin endpoint
-is reachable over the public internet (ArgoCD generally can't reach this
-service's in-cluster DNS), so a leak of that token shouldn't also
-compromise whatever else calls the generic listing endpoint. Each is
-comma-separated because appliance-registry accepts more than one valid
-value at a time, so a token can be rotated by adding the new value first
-and removing the old one later, instead of a single synchronized cutover.
+`auth.plugin-tokens` is a static token because ArgoCD runs on another cluster,
+whose ServiceAccounts this cluster can't verify, and calls the plugin endpoint
+over the public internet. It is comma-separated because appliance-registry
+accepts more than one valid value at a time, so a token can be rotated by adding
+the new value first and removing the old one later, instead of a single
+synchronized cutover.
+
+Calls to cloud-user-registry's internal listener need no secret: the pod
+authenticates as its own ServiceAccount, with a projected token (see
+`../cloud-user-registry/README.md`).
 
 Generate and apply it once:
 
 ```sh
 DB_PASSWORD=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
-SERVICE_TOKEN=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
 PLUGIN_TOKEN=$(head -c 32 /dev/urandom | base64 | tr -d '\n')
-# The value from cloud-user-registry-secret's auth.service-tokens (see
-# ../cloud-user-registry/README.md).
-USER_REGISTRY_SERVICE_TOKEN=<the same value>
 
 kubectl create secret generic appliance-registry-secret -n huemie-cloud \
   --from-literal="database.password=$DB_PASSWORD" \
-  --from-literal="auth.service-tokens=$SERVICE_TOKEN" \
-  --from-literal="auth.plugin-tokens=$PLUGIN_TOKEN" \
-  --from-literal="user-registry.service-token=$USER_REGISTRY_SERVICE_TOKEN"
+  --from-literal="auth.plugin-tokens=$PLUGIN_TOKEN"
 ```
-
-Both `appliance-registry-secret` and `cloud-user-registry-secret` must contain
-their new key **before** the corresponding Deployment is synced with this
-change - the pods reference it without a default and will not start otherwise.
-For an existing install, add the keys to the live Secrets first
-(`kubectl patch secret ... --type merge -p '{"stringData":{...}}'`).
 
 Keep `$PLUGIN_TOKEN` around - the same value goes into `argocd-secret` in
 the ArgoCD control-plane cluster, per `../../application-crds/README.md`.
-`$SERVICE_TOKEN` has no counterpart to keep in sync elsewhere yet - nothing
-currently calls the generic listing path as a service (only the ArgoCD
-plugin endpoint has a real caller today), so it's provisioned for whenever
-something does.
 
 ## `cloud-user-registry-rsa-verify-key`
 
@@ -66,9 +50,9 @@ issues, so it needs that same public key, nothing appliance-registry-specific.
 
 ## Rotation
 
-All three keys are read by the Deployment on pod start only - rotating any
+Both keys are read by the Deployment on pod start only - rotating either
 of them means replacing the `Secret` and restarting the `appliance-registry`
-Deployment. `auth.service-tokens`/`auth.plugin-tokens` accept a
+Deployment. `auth.plugin-tokens` accepts a
 comma-separated list specifically so this can be done as two steps instead
 of one atomic cutover:
 

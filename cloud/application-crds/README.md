@@ -41,8 +41,7 @@ accordingly before applying.
 
    ```sh
    # Use one of the values from appliance-registry's own auth.plugin-tokens
-   # (NOT auth.service-tokens - they're deliberately separate, see
-   # ../base/appliance-registry/README.md).
+   # (see ../base/appliance-registry/README.md).
    kubectl patch secret argocd-secret -n argocd --type=merge -p \
      "{\"stringData\":{\"plugin.appliance-registry.token\":\"$PLUGIN_TOKEN\"}}"
    ```

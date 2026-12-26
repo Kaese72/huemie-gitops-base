@@ -51,6 +51,42 @@ spec:
   host: "%"
   cleanupPolicy: Skip
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cloud-user-registry
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+---
+# Lets cloud-user-registry verify the ServiceAccount tokens other services
+# present to its internal listener (huemie-lib/k8sauth). TokenReview is
+# cluster-scoped, so this can't be a namespaced Role.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cloud-user-registry-tokenreview
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+rules:
+  - apiGroups: ["authentication.k8s.io"]
+    resources: ["tokenreviews"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cloud-user-registry-tokenreview
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+subjects:
+  - kind: ServiceAccount
+    name: cloud-user-registry
+    namespace: huemie-cloud
+roleRef:
+  kind: ClusterRole
+  name: cloud-user-registry-tokenreview
+  apiGroup: rbac.authorization.k8s.io
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -69,6 +105,7 @@ spec:
         huemie-owner: core
         huemie.space/service-role: cloud-user-registry
     spec:
+      serviceAccountName: cloud-user-registry
       containers:
         - name: cloud-user-registry
           image: ghcr.io/kaese72/cloud-user-registry:v0.0.10
@@ -95,13 +132,13 @@ spec:
                   key: auth.refresh-secret
             - name: "AUTH_RSA_PRIVATE_KEY_PATH"
               value: /etc/cloud-user-registry/private.pem
-            # Comma-separated bearer token(s) other cloud services
-            # (appliance-registry) use to call the internal-only listener.
-            - name: "AUTH_SERVICE_TOKENS"
-              valueFrom:
-                secretKeyRef:
-                  name: cloud-user-registry-secret
-                  key: auth.service-tokens
+            # Other cloud services authenticate to the internal listener (8081)
+            # as their own Kubernetes ServiceAccount, verified through the
+            # TokenReview API. Which ones are allowed is hardcoded in the
+            # service. The apiserver is reached through kube-apiserver-proxy,
+            # see ../kube-apiserver-proxy/kube-apiserver-proxy.yaml.
+            - name: KUBERNETES_APISERVER_PROXY_URL
+              value: http://kube-apiserver-proxy:6443
             - name: "SMTP_HOST"
               valueFrom:
                 secretKeyRef:
@@ -247,6 +284,13 @@ spec:
       ports:
         - port: 8081
   egress:
+    # The apiserver, to verify internal callers' ServiceAccount tokens.
+    - to:
+        - podSelector:
+            matchLabels:
+              huemie.space/service-role: kube-apiserver-proxy
+      ports:
+        - port: 8080
     - to:
         - namespaceSelector:
             matchLabels:

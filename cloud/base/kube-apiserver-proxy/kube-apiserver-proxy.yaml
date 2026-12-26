@@ -3,9 +3,10 @@
 # same image, same reasoning (NetworkPolicy can't reliably restrict egress
 # straight to the apiserver's ClusterIP, so route through this single small
 # HTTP CONNECT proxy pod instead), deployed separately here because this is a
-# different cluster ("hallen") with its own apiserver. Only appliance-registry
-# uses it so far (to write cloud-connect-secret-<id> Secrets - see its README's
-# "Cloud-side cloud-connect-server provisioning" section).
+# different cluster ("hallen") with its own apiserver. Used by
+# appliance-registry (to write cloud-connect-secret-<id> Secrets - see its
+# README's "Cloud-side cloud-connect-server provisioning" section) and by the
+# services with an internal listener (to verify callers' ServiceAccount tokens).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -82,5 +83,8 @@ spec:
         - podSelector:
             matchLabels:
               huemie.space/service-role: appliance-registry
+        - podSelector:
+            matchLabels:
+              huemie.space/service-role: cloud-user-registry
       ports:
         - port: 8080

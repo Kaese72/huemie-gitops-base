@@ -146,15 +146,8 @@ spec:
                 secretKeyRef:
                   name: appliance-registry-secret
                   key: database.password
-            # Two independent, comma-separated token sets (appliance-registry
-            # supports more than one valid value per set for rotation) - see
-            # its README's "Architecture" section on why the plugin token is
-            # kept separate from the generic service token.
-            - name: "AUTH_SERVICE_TOKENS"
-              valueFrom:
-                secretKeyRef:
-                  name: appliance-registry-secret
-                  key: auth.service-tokens
+            # For the ArgoCD ApplicationSet Plugin generator. Comma-separated:
+            # more than one value may be valid at once, for rotation.
             - name: "AUTH_PLUGIN_TOKENS"
               valueFrom:
                 secretKeyRef:
@@ -164,17 +157,18 @@ spec:
               value: /etc/cloud-user-registry/public.pem
             # Membership lookups (who may log in to / still has access to an
             # appliance) go to cloud-user-registry's internal-only listener.
-            # The token must be one of that service's auth.service-tokens.
+            # This pod authenticates as its own ServiceAccount, with the
+            # projected token below.
             - name: "USER_REGISTRY_BASE_URL"
               value: "http://cloud-user-registry:8081"
-            - name: "USER_REGISTRY_SERVICE_TOKEN"
-              valueFrom:
-                secretKeyRef:
-                  name: appliance-registry-secret
-                  key: user-registry.service-token
+            - name: "USER_REGISTRY_SERVICE_ACCOUNT_TOKEN_PATH"
+              value: /var/run/secrets/humi/cloud-user-registry-internal
           volumeMounts:
             - name: cloud-user-registry-public-key
               mountPath: /etc/cloud-user-registry
+              readOnly: true
+            - name: cloud-user-registry-internal-token
+              mountPath: /var/run/secrets/humi
               readOnly: true
           ports:
             - containerPort: 8080
@@ -196,6 +190,18 @@ spec:
             items:
               - key: public.pem
                 path: public.pem
+        # Audience-bound token proving this pod's identity to
+        # cloud-user-registry's internal listener. kubelet rotates its
+        # contents in place, so the service re-reads it on every call. The
+        # audience must match cloud-user-registry's internal.token-audience
+        # default.
+        - name: cloud-user-registry-internal-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: cloud-user-registry-internal
+                  audience: humi-cloud-user-registry-internal
+                  expirationSeconds: 3600
 ---
 apiVersion: batch/v1
 kind: Job
