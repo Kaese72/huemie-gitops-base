@@ -76,8 +76,11 @@ spec:
       huemie.space/service-role: kube-apiserver-proxy
   policyTypes:
     - Ingress
-  # No Egress policyType here deliberately - see the appliance-side copy of
-  # this manifest for why.
+    - Egress
+  # Egress is deliberately unrestricted (the allow-all rule at the bottom) -
+  # see the appliance-side copy of this manifest for why. It has to be allowed
+  # explicitly: otel-agent-egress (cloud/envs/hallen) selects every pod in the
+  # namespace, which denies all other egress to a pod without its own rule.
   ingress:
     - from:
         - podSelector:
@@ -91,3 +94,5 @@ spec:
               huemie.space/service-role: subscription-service
       ports:
         - port: 8080
+  egress:
+    - {}
