@@ -325,12 +325,17 @@ status:
 ---
 # Covers the api pods, the daily job and the migrater (all labelled
 # service-role: subscription-service).
+#
+# Waved before the migrater (40): otel-agent-egress (cloud/envs/hallen)
+# selects every pod in the namespace, so without this policy the migrater
+# can't even resolve MariaDB's name. A later wave would never be reached, since
+# the failing migrater stops the sync.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: subscription-service
   annotations:
-    argocd.argoproj.io/sync-wave: "55"
+    argocd.argoproj.io/sync-wave: "35"
 spec:
   podSelector:
     matchLabels:
