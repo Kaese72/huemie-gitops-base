@@ -174,7 +174,8 @@ spec:
             - containerPort: 8080
             # Internal-only API for other cloud services. Never routed by the
             # ingress (which only targets the Service's "http" port) and only
-            # reachable from appliance-registry per the NetworkPolicy below.
+            # reachable from appliance-registry and subscription-service per
+            # the NetworkPolicy below.
             - containerPort: 8081
           resources:
             limits:
@@ -283,6 +284,16 @@ spec:
               huemie.space/service-role: appliance-registry
       ports:
         - port: 8081
+    # subscription-service checks platform admins and Group membership on the
+    # internal listener, and whether a user is an admin of their current
+    # Group on the public one, with the user's own token.
+    - from:
+        - podSelector:
+            matchLabels:
+              huemie.space/service-role: subscription-service
+      ports:
+        - port: 8081
+        - port: 8080
   egress:
     # The apiserver, to verify internal callers' ServiceAccount tokens.
     - to:

@@ -86,5 +86,8 @@ spec:
         - podSelector:
             matchLabels:
               huemie.space/service-role: cloud-user-registry
+        - podSelector:
+            matchLabels:
+              huemie.space/service-role: subscription-service
       ports:
         - port: 8080

@@ -26,6 +26,15 @@ spec:
                 name: appliance-registry
                 port:
                   number: 8080
+          # Only the public listener (8080). Consume/Release are on 8081,
+          # which the ingress never routes.
+          - path: /subscription-service
+            pathType: Prefix
+            backend:
+              service:
+                name: subscription-service
+                port:
+                  number: 8080
           - path: /docs
             pathType: Prefix
             backend:

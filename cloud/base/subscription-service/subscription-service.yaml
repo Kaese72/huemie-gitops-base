@@ -1,0 +1,400 @@
+# Provisions subscription-service's own database and user against the shared
+# MariaDB instance managed by hallen-gitops-base (instance-mariadb,
+# namespace "data"). CRDs come from hallen-gitops-base/operator-mariadb-operator.
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: Database
+metadata:
+  name: subscription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "30"
+spec:
+  name: subscriptions
+  mariaDbRef:
+    name: mariadb
+    namespace: data
+  characterSet: utf8
+  collate: utf8_general_ci
+  cleanupPolicy: Skip
+---
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: User
+metadata:
+  name: subscription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "30"
+spec:
+  name: subscription-service
+  mariaDbRef:
+    name: mariadb
+    namespace: data
+  passwordSecretKeyRef:
+    name: subscription-service-secret
+    key: database.password
+  host: "%"
+  cleanupPolicy: Skip
+---
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: Grant
+metadata:
+  name: subscription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "30"
+spec:
+  mariaDbRef:
+    name: mariadb
+    namespace: data
+  privileges:
+    - "ALL PRIVILEGES"
+  database: "subscriptions"
+  table: "*"
+  username: subscription-service
+  host: "%"
+  cleanupPolicy: Skip
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: subscription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+---
+# Lets subscription-service verify the ServiceAccount tokens other services
+# present to its internal listener (huemie-lib/k8sauth). TokenReview is
+# cluster-scoped, so this can't be a namespaced Role.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: subscription-service-tokenreview
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+rules:
+  - apiGroups: ["authentication.k8s.io"]
+    resources: ["tokenreviews"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: subscription-service-tokenreview
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+subjects:
+  - kind: ServiceAccount
+    name: subscription-service
+    namespace: huemie-cloud
+roleRef:
+  kind: ClusterRole
+  name: subscription-service-tokenreview
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: subscription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "50"
+spec:
+  # More than one is fine: every change that depends on a Group's allowance
+  # takes a lock on that Group in the database.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: subscription-service
+  template:
+    metadata:
+      labels:
+        app: subscription-service
+        huemie-owner: core
+        huemie.space/service-role: subscription-service
+    spec:
+      serviceAccountName: subscription-service
+      containers:
+        - name: subscription-service
+          image: ghcr.io/kaese72/subscriptions:v0.0.2
+          args: ["api"]
+          # Optional OpenTelemetry config (OTEL_* env vars), from
+          # cloud/envs/hallen. Read at pod start.
+          envFrom:
+            - configMapRef:
+                name: telemetry-env
+                optional: true
+          env:
+            - name: "DATABASE_HOST"
+              value: "mariadb.data.svc.cluster.local"
+            - name: "DATABASE_USER"
+              value: "subscription-service"
+            - name: "DATABASE_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: subscription-service-secret
+                  key: database.password
+            # Other cloud services authenticate to the internal listener (8081)
+            # as their own Kubernetes ServiceAccount, verified through the
+            # TokenReview API. Which ones are allowed is hardcoded in the
+            # service. The apiserver is reached through kube-apiserver-proxy,
+            # see ../kube-apiserver-proxy/kube-apiserver-proxy.yaml.
+            - name: KUBERNETES_APISERVER_PROXY_URL
+              value: http://kube-apiserver-proxy:6443
+            - name: "AUTH_USE_TOKEN_RSA_PUBLIC_KEY_PATH"
+              value: /etc/cloud-user-registry/public.pem
+            # Platform admin and Group membership checks go to
+            # cloud-user-registry's internal listener. This pod authenticates
+            # as its own ServiceAccount, with the projected token below.
+            # Whether a user is an admin of their Group is read from its
+            # public listener with the user's own token (see subscriptions'
+            # README, "Group admins").
+            - name: "USER_REGISTRY_BASE_URL"
+              value: "http://cloud-user-registry:8081"
+            - name: "USER_REGISTRY_PUBLIC_BASE_URL"
+              value: "http://cloud-user-registry:8080"
+            - name: "USER_REGISTRY_SERVICE_ACCOUNT_TOKEN_PATH"
+              value: /var/run/secrets/humi/cloud-user-registry-internal
+          volumeMounts:
+            - name: cloud-user-registry-public-key
+              mountPath: /etc/cloud-user-registry
+              readOnly: true
+            - name: cloud-user-registry-internal-token
+              mountPath: /var/run/secrets/humi
+              readOnly: true
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: internal
+              containerPort: 8081
+            - name: health
+              containerPort: 8090
+          # huemie-lib/health: /livez only checks the process is serving; /readyz
+          # also pings MariaDB, so a MariaDB outage makes the pod unready until it
+          # is reachable again, and never restarts it.
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: health
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: 10
+            failureThreshold: 2
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128M
+            requests:
+              cpu: 100m
+              memory: 128M
+      volumes:
+        # Reuses cloud-user-registry's own public-key Secret, like
+        # appliance-registry does: the same use tokens, so the same key.
+        - name: cloud-user-registry-public-key
+          secret:
+            secretName: cloud-user-registry-rsa-verify-key
+            items:
+              - key: public.pem
+                path: public.pem
+        # Audience-bound token proving this pod's identity to
+        # cloud-user-registry's internal listener. kubelet rotates its
+        # contents in place, so the service re-reads it on every call. The
+        # audience must match cloud-user-registry's internal.token-audience
+        # default.
+        - name: cloud-user-registry-internal-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: cloud-user-registry-internal
+                  audience: humi-cloud-user-registry-internal
+                  expirationSeconds: 3600
+---
+# Cancels the Grace Periods Groups no longer need. Runs the same image in its
+# daily-job mode, once a day just after midnight UTC (a day is a UTC day in
+# this service). Running it twice in a day changes nothing the second time,
+# so a retry is harmless.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: subscription-service-daily-job
+  annotations:
+    argocd.argoproj.io/sync-wave: "50"
+spec:
+  schedule: "15 0 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata:
+          labels:
+            app: subscription-service-daily-job
+            huemie-owner: core
+            huemie.space/service-role: subscription-service
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: subscription-service-daily-job
+              image: ghcr.io/kaese72/subscriptions:v0.0.2
+              args: ["daily-job"]
+              envFrom:
+                - configMapRef:
+                    name: telemetry-env
+                    optional: true
+              env:
+                - name: "DATABASE_HOST"
+                  value: "mariadb.data.svc.cluster.local"
+                - name: "DATABASE_USER"
+                  value: "subscription-service"
+                - name: "DATABASE_PASSWORD"
+                  valueFrom:
+                    secretKeyRef:
+                      name: subscription-service-secret
+                      key: database.password
+              resources:
+                limits:
+                  cpu: 250m
+                  memory: 128M
+                requests:
+                  cpu: 50m
+                  memory: 64M
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: subscription-service-migrater
+  labels:
+    app: subscription-service-migrater
+  annotations:
+    argocd.argoproj.io/sync-wave: "40"
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app: subscription-service-migrater
+        huemie.space/service-role: subscription-service
+    spec:
+      containers:
+      - name: subscription-service-migrater
+        image: ghcr.io/kaese72/subscriptions-migrater:v0.0.2
+        imagePullPolicy: IfNotPresent
+        args: ["-url=jdbc:mariadb://mariadb.data.svc.cluster.local:3306/subscriptions?user=subscription-service&password=$(DATABASE_PASSWORD)", "migrate"]
+        env:
+          - name: "DATABASE_PASSWORD"
+            valueFrom:
+              secretKeyRef:
+                name: subscription-service-secret
+                key: database.password
+        resources:
+          limits:
+            cpu: 250m
+            memory: 256M
+          requests:
+            cpu: 100m
+            memory: 128M
+      restartPolicy: Never
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: subscription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "60"
+  name: subscription-service
+spec:
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080
+    # Consume/Release for other cloud services. Never routed by the ingress.
+    - name: internal
+      port: 8081
+      protocol: TCP
+      targetPort: 8081
+  selector:
+    app: subscription-service
+status:
+  loadBalancer: {}
+---
+# Covers the api pods, the daily job and the migrater (all labelled
+# service-role: subscription-service).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: subscription-service
+  annotations:
+    argocd.argoproj.io/sync-wave: "55"
+spec:
+  podSelector:
+    matchLabels:
+      huemie.space/service-role: subscription-service
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8080
+    # The internal listener (8081) has no callers yet. Each service that
+    # starts calling Consume/Release gets a rule here, and its ServiceAccount
+    # added to the allow-list in subscriptions' main.go, e.g.:
+    # - from:
+    #     - podSelector:
+    #         matchLabels:
+    #           huemie.space/service-role: appliance-registry
+    #   ports:
+    #     - port: 8081
+  egress:
+    # The apiserver, to verify internal callers' ServiceAccount tokens.
+    - to:
+        - podSelector:
+            matchLabels:
+              huemie.space/service-role: kube-apiserver-proxy
+      ports:
+        - port: 8080
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        # The shared MariaDB instance lives in hallen-gitops-base's "data"
+        # namespace, not this app's own namespace.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: data
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mariadb
+              app.kubernetes.io/instance: mariadb
+      ports:
+        - port: 3306
+    # cloud-user-registry: 8081 for platform admin and membership checks, 8080
+    # for the Group admin check (its public "current group" endpoint).
+    - to:
+        - podSelector:
+            matchLabels:
+              huemie.space/service-role: cloud-user-registry
+      ports:
+        - port: 8081
+        - port: 8080

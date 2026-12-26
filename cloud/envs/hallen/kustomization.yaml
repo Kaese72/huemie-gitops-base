@@ -35,6 +35,7 @@ resources:
   - telemetry.yaml
   - ../../base/cloud-user-registry
   - ../../base/appliance-registry
+  - ../../base/subscription-service
   - ../../base/kube-apiserver-proxy
   - ../../base/cloud-ui
   - ../../base/humi-docs

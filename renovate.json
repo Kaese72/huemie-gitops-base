@@ -60,7 +60,9 @@
                 "ghcr.io/kaese72/humi-docs",
                 "ghcr.io/kaese72/ittt-orchestrator",
                 "ghcr.io/kaese72/ittt-orchestrator-migrater",
-                "ghcr.io/kaese72/kube-apiserver-connect-proxy"
+                "ghcr.io/kaese72/kube-apiserver-connect-proxy",
+                "ghcr.io/kaese72/subscriptions",
+                "ghcr.io/kaese72/subscriptions-migrater"
             ],
             "groupName": "own-service-images",
             "automerge": true
