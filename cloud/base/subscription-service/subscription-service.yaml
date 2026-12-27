@@ -110,7 +110,7 @@ spec:
       serviceAccountName: subscription-service
       containers:
         - name: subscription-service
-          image: ghcr.io/kaese72/subscriptions:v0.0.2
+          image: ghcr.io/kaese72/subscriptions:v0.0.3
           args: ["api"]
           # Optional OpenTelemetry config (OTEL_* env vars), from
           # cloud/envs/hallen. Read at pod start.
@@ -237,7 +237,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: subscription-service-daily-job
-              image: ghcr.io/kaese72/subscriptions:v0.0.2
+              image: ghcr.io/kaese72/subscriptions:v0.0.3
               args: ["daily-job"]
               envFrom:
                 - configMapRef:
@@ -281,7 +281,7 @@ spec:
     spec:
       containers:
       - name: subscription-service-migrater
-        image: ghcr.io/kaese72/subscriptions-migrater:v0.0.2
+        image: ghcr.io/kaese72/subscriptions-migrater:v0.0.3
         imagePullPolicy: IfNotPresent
         args: ["-url=jdbc:mariadb://mariadb.data.svc.cluster.local:3306/subscriptions?user=subscription-service&password=$(DATABASE_PASSWORD)", "migrate"]
         env:
