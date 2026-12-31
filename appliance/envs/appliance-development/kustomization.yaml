@@ -40,7 +40,7 @@ images:
     newTag: v0.0.7-20261231121028-a8e2d92
   - name: ghcr.io/kaese72/cloud-connect-client
     newName: ghcr.io/kaese72/cloud-connect-client-development
-    newTag: v0.0.8-20261203225553-4284888
+    newTag: v0.0.9-20261231121152-511aeaf
   - name: ghcr.io/kaese72/cloud-connect-client-migrater
     newName: ghcr.io/kaese72/cloud-connect-client-migrater-development
     newTag: v0.0.9-20261231121150-511aeaf
