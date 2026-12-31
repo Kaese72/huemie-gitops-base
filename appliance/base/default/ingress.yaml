@@ -20,49 +20,42 @@ spec:
     # for app.humi.internal, since host rules take precedence.
     - http:
         paths:
-          - path: /authentication-service
+          - path: /service/authentication
             pathType: Prefix
             backend:
               service:
                 name: authentication
                 port:
                   number: 8080
-          - path: /device-store
+          - path: /service/device-store
             pathType: Prefix
             backend:
               service:
                 name: device-store
                 port:
                   number: 8080
-          - path: /device-ingest
-            pathType: Prefix
-            backend:
-              service:
-                name: device-store
-                port:
-                  number: 8080
-          - path: /ittt-orchestrator
+          - path: /service/ittt-orchestrator
             pathType: Prefix
             backend:
               service:
                 name: ittt-orchestrator
                 port:
                   number: 8080
-          - path: /adapter-attendant
+          - path: /service/adapter-attendant
             pathType: Prefix
             backend:
               service:
                 name: adapter-attendant
                 port:
                   number: 8080
-          - path: /chatbot-service
+          - path: /service/chatbot
             pathType: Prefix
             backend:
               service:
                 name: chatbot
                 port:
                   number: 8080
-          - path: /cloud-connect-client
+          - path: /service/cloud-connect-client
             pathType: Prefix
             backend:
               service:
@@ -92,49 +85,42 @@ spec:
     - host: app.humi.internal
       http:
         paths:
-          - path: /authentication-service
+          - path: /service/authentication
             pathType: Prefix
             backend:
               service:
                 name: authentication
                 port:
                   number: 8080
-          - path: /device-store
+          - path: /service/device-store
             pathType: Prefix
             backend:
               service:
                 name: device-store
                 port:
                   number: 8080
-          - path: /device-ingest
-            pathType: Prefix
-            backend:
-              service:
-                name: device-store
-                port:
-                  number: 8080
-          - path: /ittt-orchestrator
+          - path: /service/ittt-orchestrator
             pathType: Prefix
             backend:
               service:
                 name: ittt-orchestrator
                 port:
                   number: 8080
-          - path: /adapter-attendant
+          - path: /service/adapter-attendant
             pathType: Prefix
             backend:
               service:
                 name: adapter-attendant
                 port:
                   number: 8080
-          - path: /chatbot-service
+          - path: /service/chatbot
             pathType: Prefix
             backend:
               service:
                 name: chatbot
                 port:
                   number: 8080
-          - path: /cloud-connect-client
+          - path: /service/cloud-connect-client
             pathType: Prefix
             backend:
               service:

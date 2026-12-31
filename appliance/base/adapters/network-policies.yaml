@@ -63,7 +63,7 @@ spec:
             matchLabels:
               huemie.space/service-role: device-store
       ports:
-        - port: 8080
+        - port: 8082
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0

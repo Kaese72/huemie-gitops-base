@@ -99,5 +99,5 @@ metadata:
   name: adapter-attendant-plugin
 data:
   token: "$adapter-attendant-plugin:token"
-  baseUrl: "http://adapter-attendant-internal.huemie-local.svc.cluster.local:8081/adapter-attendant-internal/v1/argocd-plugin"
+  baseUrl: "http://adapter-attendant-internal.huemie-local.svc.cluster.local:8081/service/adapter-attendant-internal/v1/argocd-plugin"
   requestTimeout: "30"

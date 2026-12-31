@@ -26,7 +26,7 @@ spec:
       serviceAccountName: device-store
       containers:
         - name: device-store
-          image: ghcr.io/kaese72/device-store:v0.0.70
+          image: ghcr.io/kaese72/device-store:v0.0.71
           # Optional OpenTelemetry config (OTEL_* env vars). Only exists once
           # appliance/optional/otel-collection is installed; read at pod start.
           envFrom:
@@ -82,6 +82,8 @@ spec:
           ports:
             - containerPort: 8080
             - containerPort: 8081
+            # device-store-ingest: adapters reporting devices and groups.
+            - containerPort: 8082
             - name: health
               containerPort: 8090
           # huemie-lib/health: /livez only checks the process is serving; /readyz
@@ -145,7 +147,7 @@ spec:
     spec:
       containers:
       - name: device-store-migrater
-        image: ghcr.io/kaese72/device-store-migrater:v0.0.70
+        image: ghcr.io/kaese72/device-store-migrater:v0.0.71
         imagePullPolicy: IfNotPresent
         args: ["-url=jdbc:mariadb://$(DATABASE_HOST):3306/devicestore?user=$(DATABASE_USER)&password=$(DATABASE_PASSWORD)", "migrate"]
         env:
@@ -209,6 +211,27 @@ spec:
 status:
   loadBalancer: {}
 ---
+# device-store-ingest: the scoped API adapters report their devices and
+# groups to, with the adapter token adapter-attendant issues. Its own port,
+# never routed through the ingress.
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: device-store
+  annotations:
+    argocd.argoproj.io/sync-wave: "60"
+  name: device-store-ingest
+spec:
+  ports:
+    - port: 8082
+      protocol: TCP
+      targetPort: 8082
+  selector:
+    app: device-store
+status:
+  loadBalancer: {}
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -240,7 +263,7 @@ spec:
             matchLabels:
               huemie.space/service-role: adapter
       ports:
-        - port: 8080
+        - port: 8082
     - from:
         - podSelector:
             matchLabels:

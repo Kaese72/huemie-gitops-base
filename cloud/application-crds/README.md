@@ -48,7 +48,7 @@ accordingly before applying.
 
 3. Confirm `appliance-registry` is reachable at the `baseUrl` configured in
    `appliance-registry-plugin`
-   (`https://cloud.humi.kaese.space/appliance-registry/v0/argocd-plugin`) -
+   (`https://cloud.humi.kaese.space/service/appliance-registry/v0/argocd-plugin`) -
    it needs its own public ingress path, added in
    `../base/ingress/ingress.yaml`, since the ArgoCD control-plane cluster
    generally can't reach "hallen"'s in-cluster Service DNS directly.

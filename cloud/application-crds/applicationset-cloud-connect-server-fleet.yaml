@@ -107,5 +107,5 @@ metadata:
   namespace: argocd
 data:
   token: "$plugin.appliance-registry.token"
-  baseUrl: "https://cloud.humi.kaese.space/appliance-registry/v0/argocd-plugin"
+  baseUrl: "https://cloud.humi.kaese.space/service/appliance-registry/v0/argocd-plugin"
   requestTimeout: "30"

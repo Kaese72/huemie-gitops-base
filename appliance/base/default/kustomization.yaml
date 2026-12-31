@@ -22,7 +22,7 @@ configMapGenerator:
   literals:
     - authentication.internal-url=http://authentication.huemie-local:8081
     - adapter.namespace=adapters
-    - adapters.device-store-url=http://device-store.huemie-local:8080
+    - adapters.device-store-url=http://device-store-ingest.huemie-local:8082
     - database.host=mariadb
     - database.user=adapterattendant
 - name: authentication-configmap
@@ -64,7 +64,7 @@ configMapGenerator:
 # auth-refresh-secret-bootstrap and adapter-attendant-plugin-token-bootstrap
 # (this directory) if it doesn't already exist -- none of them need a literal defined here first. The Anthropic API
 # key chatbot uses is likewise not deploy-time config: once chatbot is
-# running, add one via POST /chatbot-service/v0/api-keys.
+# running, add one via POST /service/chatbot/v0/api-keys.
 
 resources:
   - namespace.yaml

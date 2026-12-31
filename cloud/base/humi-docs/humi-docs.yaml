@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: humi-docs
-          image: ghcr.io/kaese72/humi-docs:v0.0.7
+          image: ghcr.io/kaese72/humi-docs:v0.0.8
           ports:
             - containerPort: 80
           resources:
