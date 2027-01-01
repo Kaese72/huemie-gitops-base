@@ -10,5 +10,5 @@ resources:
 # CLOUD_CONNECT_INTERNAL_HOST's ConfigMap is a fixed, already-deployed
 # singleton from ../../envs/hallen - see cloud-connect-server-instance.yaml's
 # top comment and ../../envs/hallen/kustomization.yaml's
-# generatorOptions.disableNameSuffixHash for why referencing it by its
+# disableNameSuffixHash option for why referencing it by its
 # unhashed literal name from here is safe.
